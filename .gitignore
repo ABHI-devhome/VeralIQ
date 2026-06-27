@@ -1,0 +1,9 @@
+ 
+__pycache__/
+*.pyc
+.env
+*.h5
+*.pkl
+ml/models_store/
+node_modules/
+frontend/build/
