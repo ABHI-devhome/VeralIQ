@@ -3,6 +3,7 @@
 # Each bad event deducts points from a component score.
 # Final score = weighted average of all components.
 
+import pandas as pd
 from shared.constants import (
     SCORE_WEIGHT_BRAKING,
     SCORE_WEIGHT_ACCELERATION,
@@ -16,23 +17,30 @@ def calculate_score(
     hard_brake_count: int,
     aggressive_accel_count: int,
     overspeed_count: int,
-    speed_values: list[float],
+    speed_values: pd.Series,
 ) -> dict:
     """
-    Calculate a driving score from 0 to 100.
+    Calculate a driving score from 0 to 100 using Pandas/NumPy.
 
     Parameters:
         total_readings      : total number of telemetry rows (= trip duration in seconds)
         hard_brake_count    : from events.py
         aggressive_accel_count : from events.py
         overspeed_count     : from events.py
-        speed_values        : list of speed_kmh values (for smoothness calculation)
+        speed_values        : pandas Series of speed_kmh values (for smoothness calculation)
 
     Returns dict with component scores and overall score.
     """
 
     if total_readings == 0:
-        return {"overall_score": 0, "grade": "N/A"}
+        return {
+            "braking_score": 0,
+            "acceleration_score": 0,
+            "overspeed_score": 0,
+            "smoothness_score": 0,
+            "overall_score": 0, 
+            "grade": "N/A"
+        }
 
     # ── Braking Score (100 = no hard brakes) ──────────────────────────────────
     # Each hard brake deducts 5 points, minimum 0
@@ -49,8 +57,7 @@ def calculate_score(
     # ── Smoothness Score (based on speed variance) ────────────────────────────
     # Low variance = smooth driving = good score
     if len(speed_values) > 1:
-        import numpy as np
-        speed_std = np.std(speed_values)
+        speed_std = speed_values.std()
         # std dev of 0 = perfectly smooth (100), std dev of 30+ = erratic (0)
         smoothness_score = max(0, 100 - (speed_std * 2))
     else:
@@ -63,7 +70,7 @@ def calculate_score(
         overspeed_score    * SCORE_WEIGHT_OVERSPEED +
         smoothness_score   * SCORE_WEIGHT_SMOOTHNESS
     )
-    overall = round(overall, 1)
+    overall = round(float(overall), 1)
 
     # ── Grade ──────────────────────────────────────────────────────────────────
     if overall >= 90:
@@ -78,10 +85,10 @@ def calculate_score(
         grade = "F"
 
     return {
-        "braking_score":      round(braking_score, 1),
-        "acceleration_score": round(accel_score, 1),
-        "overspeed_score":    round(overspeed_score, 1),
-        "smoothness_score":   round(smoothness_score, 1),
+        "braking_score":      round(float(braking_score), 1),
+        "acceleration_score": round(float(accel_score), 1),
+        "overspeed_score":    round(float(overspeed_score), 1),
+        "smoothness_score":   round(float(smoothness_score), 1),
         "overall_score":      overall,
         "grade":              grade,
     }
