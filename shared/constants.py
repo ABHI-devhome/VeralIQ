@@ -1,14 +1,15 @@
-# All thresholds live here. Everyone imports from this file.
-# If a number needs to change, change it ONLY here.
-
-HARSH_BRAKE_THRESHOLD = -20        # m/s^2 — below this = hard brake
-AGGRESSIVE_ACC_THRESHOLD = 15      # m/s^2 — above this = aggressive
-OVERSPEED_THRESHOLD_KMH = 80       # km/h  — above this = overspeeding
-HIGH_RPM_THRESHOLD = 4000          # RPM   — above this = engine stress
-HIGH_ENGINE_TEMP_CELSIUS = 100     # °C    — above this = overheating
-LOW_BATTERY_VOLTAGE = 11.5         # V     — below this = battery weak
-FUEL_CRITICAL_PERCENT = 10         # %     — below this = very low fuel
-
-TELEMETRY_INTERVAL_SECONDS = 1     # how often simulator sends data
-
-DRIVING_SCORE_MAX = 100 
+﻿TELEMETRY_INTERVAL_SECONDS = 1
+SPEED_LIMIT_KMPH = 80
+HARD_BRAKE_THRESHOLD = -20
+AGGRESSIVE_ACCEL_THRESHOLD = 15
+SCORE_WEIGHT_BRAKING = 0.30
+SCORE_WEIGHT_ACCELERATION = 0.25
+SCORE_WEIGHT_OVERSPEED = 0.25
+SCORE_WEIGHT_SMOOTHNESS = 0.20
+FUEL_EFFICIENCY_IDEAL_SPEED_MIN = 50
+FUEL_EFFICIENCY_IDEAL_SPEED_MAX = 80
+BATTERY_VOLTAGE_MIN = 11.5
+BATTERY_VOLTAGE_CRITICAL = 10.5
+ENGINE_TEMP_MAX = 100
+ENGINE_TEMP_CRITICAL = 110
+RPM_MAX_NORMAL = 4000
