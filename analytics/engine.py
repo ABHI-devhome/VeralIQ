@@ -8,6 +8,8 @@ from shared.constants import (
 )
 from analytics.events import detect_events
 from analytics.scoring import calculate_score
+from analytics.weather import get_current_weather
+from analytics.assistant import generate_coach_feedback
 
 
 def load_telemetry(trip_id: str) -> list[dict]:
@@ -58,8 +60,10 @@ def run_analytics(trip_id: str) -> dict:
     fuel_result = calculate_fuel_efficiency(df)
     
     mins, secs = duration_seconds // 60, duration_seconds % 60
+    earned_points = int(fuel_result["distance_km"] * 10 * (score_result["overall_score"] / 100))
+    weather_condition = get_current_weather()
     
-    return {
+    report_dict = {
         "trip_id": trip_id,
         "trip_start": str(df["timestamp"].iloc[0]),
         "trip_end": str(df["timestamp"].iloc[-1]),
@@ -81,8 +85,13 @@ def run_analytics(trip_id: str) -> dict:
         "smoothness_score": score_result["smoothness_score"],
         "fuel_used_percent": float(fuel_result["fuel_used_percent"]),
         "distance_km": float(fuel_result["distance_km"]),
-        "fuel_efficiency_score": float(fuel_result["efficiency_score"])
+        "fuel_efficiency_score": float(fuel_result["efficiency_score"]),
+        "earned_points": earned_points,
+        "weather": weather_condition
     }
+    
+    report_dict["coach_feedback"] = generate_coach_feedback(report_dict, weather_condition)
+    return report_dict
 
 
 def print_report(report: dict):
@@ -107,4 +116,11 @@ def print_report(report: dict):
     print(f"Fuel Used          : {report['fuel_used_percent']}%")
     print(f"Distance           : {report['distance_km']} km")
     print(f"Fuel Efficiency    : {report['fuel_efficiency_score']} / 100")
-    print("=" * 50 + "\n")
+    print("-" * 50)
+    print(f"Weather Context    : {report['weather']}")
+    print(f"Points Earned      : {report['earned_points']} XP")
+    print("-" * 50)
+    print("AI ASSISTANT FEEDBACK:")
+    print(report['coach_feedback'])
+    print("=" * 50 + "\n")
+
