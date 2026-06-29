@@ -19,7 +19,7 @@
   - Added a mock weather API function to return current environmental conditions (Sunny or Rainy) to contextualize the driving data.
 
 - **AI Driving Coach Assistant (`assistant.py`):**
-  - Implemented a Forza Horizon-style personalized driving assistant.
+  - Implemented a personalized driving assistant.
   - Dynamically acknowledges the driver's score and provides contextual warnings based on the weather (e.g., advising of severe roll-over risks on a Rainy day if hard braking is detected).
 
 - **Driver Point System:**
